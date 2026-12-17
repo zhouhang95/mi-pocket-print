@@ -42,11 +42,11 @@ final class ImageUtil {
         boolean rotated = ow > oh;
         if (rotated) {
             Matrix m = new Matrix();
-            m.postRotate(90);
+            m.postRotate(-90);  // 逆时针 90°（原来是顺时针 90°）
             src = Bitmap.createBitmap(src, 0, 0, ow, oh, m, true);
         }
         Bitmap out = resize(src, fit);
-        lastInfo = "原图 " + ow + "x" + oh + (rotated ? " (横图→旋转90°立起)" : " (竖图，保持)")
+        lastInfo = "原图 " + ow + "x" + oh + (rotated ? " (横图→逆时针90°立起)" : " (竖图，保持)")
                 + " → 输出 " + out.getWidth() + "x" + out.getHeight();
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         out.compress(Bitmap.CompressFormat.JPEG, quality, bos);
