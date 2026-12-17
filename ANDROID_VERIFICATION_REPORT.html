@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小米口袋打印机 Pro — Android 原生客户端验证报告</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#ffffff; --ink:#1a2433; --muted:#5b6b80;
+    --line:#dce4ee; --blue:#2563eb; --green:#059669; --amber:#b45309;
+    --code-bg:#142033; --code-ink:#d7e3f4; --soft:#f4f7fb;
+  }
+  *{box-sizing:border-box;}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;background:#eef2f8;
+    color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:.92em;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    line-height:1.55;padding:28px 16px;}
+  .page{max-width:940px;margin:0 auto;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 8px 30px rgba(30,50,80,.08);overflow:hidden;}
+  header{background:linear-gradient(120deg,#1e3a8a,#2563eb);color:#fff;padding:26px 32px;}
+  header .tag{display:inline-block;font-size:12px;letter-spacing:.5px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:3px 10px;border-radius:20px;margin-bottom:10px;}
+  header h1{margin:0 0 6px;font-size:25px;font-weight:700;}
+  header .meta{font-size:13px;opacity:.9;}
+  header .badge{float:right;margin-top:4px;background:#10b981;color:#fff;
+    font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;}
+  .body{padding:24px 32px 30px;}
+  .lead{background:#ecfdf5;border:1px solid #a7f3d0;border-left:4px solid var(--green);
+    border-radius:8px;padding:14px 18px;margin-bottom:22px;font-size:15px;}
+  .lead b{color:var(--green);}
+  h2{font-size:16px;margin:24px 0 10px;padding-left:10px;border-left:3px solid var(--blue);}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .kv{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px;}
+  .kv span{color:var(--muted);}
+  .kv b{color:var(--ink);}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+    padding:16px 18px;font:12.5px/1.6 "SF Mono",Menlo,Consolas,monospace;
+    overflow-x:auto;margin:0;white-space:pre;}
+  .ok{color:#4ade80;} .arrow{color:#93c5fd;} .hl{color:#fbbf24;} .dim{color:#7f95b3;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);}
+  th{background:var(--soft);color:var(--muted);font-weight:600;font-size:12px;}
+  td code{background:var(--soft);padding:1px 6px;border-radius:4px;font-size:12px;color:#1d4ed8;}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .vs .box{border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .vs .no{background:#fef2f2;border-color:#fecaca;}
+  .vs .yes{background:#ecfdf5;border-color:#a7f3d0;}
+  .vs h3{margin:0 0 8px;font-size:14px;}
+  .vs .no h3{color:#b91c1c;} .vs .yes h3{color:var(--green);}
+  .vs p{margin:0;font-size:13px;color:#374151;}
+  ol.pits{margin:0;padding-left:20px;font-size:13px;}
+  ol.pits li{margin-bottom:7px;}
+  .foot{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;}
+  .next{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 16px;font-size:13px;}
+  @media print{body{background:#fff;padding:0;}.page{box-shadow:none;border:none;max-width:100%;}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <span class="tag">逆向工程 · 真机验证报告</span>
+    <span class="badge">● 闭环达成</span>
+    <h1>小米口袋打印机 Pro — Android 原生客户端验证</h1>
+    <div class="meta">2026-12-18 · 设备：Redmi K30 (Android 12 / MIUI) · 打印机：米家口袋打印机 Pro (F0:13:C1:5B:EF:EB)</div>
+  </header>
+
+  <div class="body">
+    <div class="lead">
+      <b>核心结论：</b>用自己写的 Android App，通过系统原生 <code>BluetoothSocket</code> 直连打印机，
+      <b>DH 握手成功、读到电量 75%</b>。此前 Mac 上"设备沉默"是 Apple 蓝牙栈的问题，
+      <b>并不存在 BLE/MiOT 认证门控</b> —— 自研打印程序的路完全打通。
+    </div>
+
+    <h2>一、实测环境</h2>
+    <div class="grid">
+      <div class="kv"><span>手机　</span><b>Redmi K30 / Android 12 / MIUI</b></div>
+      <div class="kv"><span>打印机</span><b>米家口袋打印机 Pro · F0:13:C1:5B:EF:EB</b></div>
+      <div class="kv"><span>通道　</span><b>经典蓝牙 SPP / RFCOMM · UUID 00001101</b></div>
+      <div class="kv"><span>程序　</span><b>自研纯 Java App（无 Gradle / Studio）</b></div>
+    </div>
+
+    <h2>二、真机运行结果（屏幕原文）</h2>
+    <pre><span class="ok">✓</span> SPP 连接成功 isConnected=true
+<span class="arrow">→</span> hello: 7E6400FF1003<span class="hl">01</span>000000 01000000 ... 0514 68656C6C6F A57E
+<span class="ok">✓</span> 收到 server-hello ch=255 it=17 body(36)=32000000 45363936... 32304345...
+  DH 密钥 K=38433333433337453436383831353630 (P 位数=64)
+<span class="arrow">→</span> confirm: 7E6400FF1203 ... 20 1437... AFAF 7E
+<span class="ok">✓</span> 收到 server-confirm: <span class="hl">ok</span>
+<span class="ok">=== DH 握手成功 ===</span>
+<span class="arrow">→</span> get_prop ["device_info"]
+<span class="arrow">←</span> {"fw_ver":"<span class="hl">2.1.2_0041</span>","hw_ver":"REVA","sku":"<span class="hl">BHR081PCN</span>",
+        "sn_pcba":"M1197LH2572GVV","sn_all":"66497/AHALQF5VN00238", ...}
+<span class="arrow">→</span> mixed_status {}
+<span class="arrow">←</span> {"category":"idle","error":0,"battery":19,
+        "<span class="hl">battery-level":75</span>","battery-temp":2,"time_left":529370,
+        "clean_remain":14,"sensor":12, ...}
+<span class="hl">★★ 找到电量: 75%</span>   <span class="dim">=== 验证完成：握手 + 状态读取成功 ===</span></pre>
+
+    <h2>三、关键转折：Mac 失败是假象</h2>
+    <div class="vs">
+      <div class="box no"><h3>✗ Mac / Apple 蓝牙栈</h3>
+        <p>SDP 能查到 SPP 通道、RFCOMM 能打开、写帧 err=0，但设备<b>零回包</b>——连真机原始帧和垃圾帧都不回。误判为"需 BLE 认证前置"。</p></div>
+      <div class="box yes"><h3>✓ Android 原生 BluetoothSocket</h3>
+        <p><code>createRfcommSocketToServiceRecord()</code> 连接即通，hello 发出立刻收到 server-hello，握手一路到 "ok"。<b>无需任何米家认证前置</b>。</p></div>
+    </div>
+
+    <h2>四、读到的关键数据字段</h2>
+    <table>
+      <tr><th>来源</th><th>字段</th><th>实测值</th><th>含义</th></tr>
+      <tr><td rowspan="2">mixed_status</td><td><code>battery-level</code></td><td><b>75</b></td><td>电量百分比 ← 用户核心需求</td></tr>
+      <tr><td><code>time_left</code></td><td>529370</td><td>剩余打印张数/寿命计数</td></tr>
+      <tr><td rowspan="2">get_prop</td><td><code>fw_ver</code></td><td>2.1.2_0041</td><td>固件版本</td></tr>
+      <tr><td><code>sku</code></td><td>BHR081PCN</td><td>产品型号</td></tr>
+    </table>
+
+    <h2>五、过程中解决的三个坑</h2>
+    <ol class="pits">
+      <li><b>校验和算法</b>：帧构造时 chk/尾字节为 0，读帧校验必须只对 <code>full[0..len-3]</code> 求和再减 126；把已填好的 chk 与尾 0x7E 算进去会误判丢帧。</li>
+      <li><b>MIUI 注入点击被拒</b>：<code>input tap</code> 需 INJECT_EVENTS 权限拿不到 → App 改为权限授好后<b>自动开始探测</b>，全程无需点击。</li>
+      <li><b>MIUI 安装限制</b>：需同时打开「USB 安装」与「USB 调试」，否则 <code>INSTALL_FAILED_USER_RESTRICTED</code>。</li>
+    </ol>
+
+    <h2>六、交付物与下一步</h2>
+    <div class="next">
+      <b>已完成：</b><code>android-verify/</code> 纯 Java 工程 —— <code>Protocol.java</code>（DH+AES-ECB+0x7E 帧）、
+      <code>MainActivity.java</code>（SPP+握手+状态）、<code>build.sh</code>（手工构建链）。<br>
+      <b>下一步：</b>加入打印功能 —— <code>print_job</code> + channel 4 分块传 JPEG（1040×1560），
+      协议已在参考实现中验证，移植 <code>print_jpeg</code> 逻辑即可。
+    </div>
+
+    <div class="foot">
+      <span>项目：mihome_printer · 详见 REVERSE_ENGINEERING.md</span>
+      <span>本报告数据均来自 2026-12-18 真机实测</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

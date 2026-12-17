@@ -1,0 +1,31 @@
+# 米家 App 本体与反编译产物（版权素材，不入库）
+mi-home.apk
+mi-home/
+jadx_out/
+
+# 真机抓包日志（含设备标识/隐私，不入库）
+*.log
+*.pcap
+*.pcapng
+
+# 抓包中间数据（含密钥/设备字段，按需自行保留）
+frames.json
+decrypted_rpc.json
+
+# Android 构建产物
+android-*/build/
+android-*.apk
+*.apk
+*.keystore
+*.jks
+
+# 系统/编辑器
+.DS_Store
+*.swp
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
+# WorkBuddy 工作数据（非项目代码）
+.workbuddy/
